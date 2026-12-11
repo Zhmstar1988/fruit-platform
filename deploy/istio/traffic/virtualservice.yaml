@@ -1,0 +1,23 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: fruit-vs
+  namespace: fruit-platform
+spec:
+  hosts: ["www.fruit-platform.com"]
+  gateways: ["fruit-gateway"]
+  http:
+    - route:
+        - destination:
+            host: fruit-gateway.fruit-platform.svc.cluster.local
+            port: { number: 8080 }
+          weight: 90
+        - destination:
+            host: fruit-gateway.fruit-platform.svc.cluster.local
+            port: { number: 8081 }
+          weight: 10
+      retries:
+        attempts: 3
+        perTryTimeout: 3s
+        retryOn: "connect-failure,refused-stream,5xx"
+      timeout: 10s

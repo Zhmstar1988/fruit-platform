@@ -1,0 +1,32 @@
+# Sentinel 通用降级规则
+spring.cloud.sentinel:
+  transport:
+    dashboard: ${SENTINEL_DASH:-127.0.0.1:8858}
+    port: 8719
+  eager: true
+  datasource:
+    flow:
+      nacos:
+        server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+        data-id: sentinel-flow-rule
+        group-id: SENTINEL_GROUP
+        rule-type: flow
+    degrade:
+      nacos:
+        server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+        data-id: sentinel-degrade-rule
+        group-id: SENTINEL_GROUP
+        rule-type: degrade
+    system:
+      nacos:
+        server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+        data-id: sentinel-system-rule
+        group-id: SENTINEL_GROUP
+        rule-type: system
+
+# 默认熔断规则示例 (fruit-order)
+sentinel.rules:
+  - resource: "fruit-order"
+    grade: 1
+    count: 100
+    interval-sec: 1

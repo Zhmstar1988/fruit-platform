@@ -1,0 +1,11 @@
+# RocketMQ 配置
+rocketmq:
+  name-server: ${RMQ_NAMESRV:-127.0.0.1:9876}
+  producer:
+    group: fruit-platform-producer
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+    retry-times-when-send-async-failed: 2
+    max-message-size: 1024*1024
+    transactional:
+      enabled: true

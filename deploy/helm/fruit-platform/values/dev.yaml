@@ -1,0 +1,8 @@
+replicaCount: 1
+hpa: { enabled: false }
+pdb: { enabled: false }
+istio: { enabled: false, mode: DISABLE }
+ingress: { enabled: false }
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits:   { cpu: 500m, memory: 1Gi }

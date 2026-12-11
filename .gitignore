@@ -1,0 +1,34 @@
+﻿# Java
+target/
+*.class
+*.jar
+*.war
+!src/main/resources/*.jar
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.idea/
+.vscode/
+.settings/
+*.iml
+.factorypath
+.project
+.classpath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secret
+.env
+.env.local
+*.key
+*.p12
+credentials.json
+git token.txt
+
+# Local
+legacy/

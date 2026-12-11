@@ -1,0 +1,22 @@
+{{- $root := . -}}
+{{- range $name, $cfg := .Values.services -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: fruit-{{ $name }}
+  namespace: {{ $root.Values.global.namespace }}
+  labels:
+    app.kubernetes.io/name: fruit-{{ $name }}
+    app.kubernetes.io/part-of: fruit-platform
+    helm.sh/release: {{ $root.Release.Name }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: fruit-{{ $name }}
+  ports:
+    - name: http
+      port: {{ $cfg.port | default 8080 }}
+      targetPort: {{ $cfg.port | default 8080 }}
+      protocol: TCP
+---
+{{- end -}}

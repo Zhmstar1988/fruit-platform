@@ -1,0 +1,32 @@
+groups:
+  - name: fruit_commerce_alerts
+    rules:
+      - alert: OrderCreateFailureHigh
+        expr: rate(order_create_total{status="failed"}[5m]) > 0.5
+        for: 3m
+        labels: { severity: critical, service: fruit-order }
+        annotations:
+          summary: "订单创建失败率过高"
+          description: "fruit-order 创建订单失败率超过 500 次/分钟"
+
+      - alert: InventoryShortage
+        expr: inventory_stock < 10
+        for: 5m
+        labels: { severity: warning, service: fruit-inventory }
+        annotations:
+          summary: "库存不足预警"
+          description: "SKU {{ $labels.sku_id }} 库存低于 10: {{ $value }}"
+
+      - alert: PaymentChannelDown
+        expr: up{job="fruit-payment"} == 0
+        for: 1m
+        labels: { severity: critical, service: fruit-payment }
+        annotations:
+          summary: "fruit-payment 服务宕机"
+
+      - alert: FruitHotTopSkew
+        expr: topk(5, rate(FRUIT_HOT_TOP[5m])) > 100
+        for: 10m
+        labels: { severity: warning, service: fruit-fruit }
+        annotations:
+          summary: "热门水果访问倾斜"

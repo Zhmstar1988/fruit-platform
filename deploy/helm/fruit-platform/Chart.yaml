@@ -1,0 +1,27 @@
+apiVersion: v2
+name: fruit-platform
+description: 飘香水果分布式微服务平台 Helm Chart (12 services + 3 envs + Istio)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - fruit
+  - ecommerce
+  - microservices
+  - spring-cloud
+  - nacos
+  - seata
+  - rocketmq
+  - istio
+  - high-concurrency
+  - distributed-transaction
+  - shardingsphere
+  - clickhouse
+maintainers:
+  - name: Zhmstar1988
+sources:
+  - https://github.com/Zhmstar1988/fruit-platform
+dependencies: []
+annotations:
+  category: Applications
+  licenses: Apache-2.0

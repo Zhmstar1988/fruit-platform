@@ -1,0 +1,18 @@
+replicaCount: 6
+hpa: { enabled: true, minReplicas: 6, maxReplicas: 50, targetCPU: 70, targetMemory: 80 }
+pdb: { enabled: true, minAvailable: 2 }
+istio: { enabled: true, mode: STRICT }
+ingress:
+  enabled: true
+  host: www.fruit-platform.com
+  tls: true
+networkPolicy: { enabled: true }
+services:
+  gateway:   { replicaCount: 8, resources: { limits: { cpu: 2000m, memory: 4Gi } } }
+  order:     { replicaCount: 10, resources: { limits: { cpu: 2000m, memory: 4Gi } } }
+  fruit:     { replicaCount: 8, resources: { limits: { cpu: 2000m, memory: 4Gi } } }
+  inventory: { replicaCount: 6,  resources: { limits: { cpu: 1500m, memory: 3Gi } } }
+  payment:   { replicaCount: 6,  resources: { limits: { cpu: 1500m, memory: 3Gi } } }
+resources:
+  requests: { cpu: 300m, memory: 512Mi }
+  limits:   { cpu: 1500m, memory: 2Gi }

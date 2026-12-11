@@ -1,0 +1,11 @@
+replicaCount: 3
+hpa: { enabled: true, minReplicas: 3, maxReplicas: 20, targetCPU: 70, targetMemory: 80 }
+pdb: { enabled: true, minAvailable: 1 }
+istio: { enabled: true, mode: PERMISSIVE }
+ingress:
+  enabled: true
+  host: staging.fruit-platform.example.com
+networkPolicy: { enabled: true }
+resources:
+  requests: { cpu: 200m, memory: 512Mi }
+  limits:   { cpu: 1000m, memory: 2Gi }

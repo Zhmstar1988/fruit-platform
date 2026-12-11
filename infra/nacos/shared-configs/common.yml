@@ -1,0 +1,74 @@
+# 飘香水果通用配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/fruit_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: ${MYSQL_USER:-root}
+    password: ${MYSQL_PASS:-root}
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  data:
+    redis:
+      host: ${REDIS_HOST:-127.0.0.1}
+      port: ${REDIS_PORT:-6379}
+      password: ${REDIS_PASS:-}
+      database: ${REDIS_DB:-0}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 4
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Redisson
+redisson:
+  single-server-config:
+    address: "redis://${REDIS_HOST:-127.0.0.1}:${REDIS_PORT:-6379}"
+    password: ${REDIS_PASS:-}
+    database: ${REDIS_DB:-0}
+  cluster-servers-config:
+    nodes: >
+      redis://${REDIS_HOST:-127.0.0.1}:6371,
+      redis://${REDIS_HOST:-127.0.0.1}:6372,
+      redis://${REDIS_HOST:-127.0.0.1}:6373,
+      redis://${REDIS_HOST:-127.0.0.1}:6374,
+      redis://${REDIS_HOST:-127.0.0.1}:6375,
+      redis://${REDIS_HOST:-127.0.0.1}:6376
+
+# OpenTelemetry
+opentelemetry:
+  resource:
+    attributes:
+      service.namespace: fruit-platform
+  exporter:
+    otlp:
+      endpoint: ${OTLP_ENDPOINT:-http://localhost:4317}
+  tracer:
+    sampling:
+      probability: 1.0
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

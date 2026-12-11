@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: 飘香水果分布式微服务平台 API
+  version: 1.0.0
+  description: >
+    12 微服务 API 文档。Gateway 统一入口 http://fruit-gateway:8080
+  license: { name: Apache-2.0 }
+servers:
+  - url: http://localhost:8080
+    description: Dev Gateway
+  - url: http://staging.fruit-platform.example.com
+    description: Staging
+  - url: https://www.fruit-platform.com
+    description: Production
+components:
+  securitySchemes:
+    BearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+security: [BearerAuth: []]
+
+tags:
+  - name: Auth
+  - name: Fruit
+  - name: Search
+  - name: Order
+  - name: Payment
+  - name: User
+  - name: Promotion
+  - name: Admin
+  - name: Internal
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: 登录 (返回 AccessToken + RefreshToken)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [username,password], properties: { username: { type: string }, password: { type: string } } } } } }
+      responses: { '200': { description: OK } }
+  /api/auth/register:
+    post: { tags: [Auth], summary: 注册新会员 }
+  /api/auth/refresh:
+    post: { tags: [Auth], summary: Refresh Token 换 Access Token }
+  /api/auth/logout:
+    post: { tags: [Auth], summary: 登出 (AccessToken 拉黑) }
+  /api/fruit/list:
+    get:
+      tags: [Fruit]
+      summary: 水果列表 (分页 + 按分类)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: isSeasonal, in: query, schema: { type: boolean } }
+  /api/fruit/{id}:
+    get: { tags: [Fruit], summary: 水果详情, parameters: [{ name: id, in: path, required: true, schema: { type: integer } }] }
+  /api/fruit/hot-top:
+    get: { tags: [Fruit], summary: 热门水果 Top N (Redis ZSet), parameters: [{ name: n, in: query, schema: { type: integer, default: 10 } }] }
+  /api/fruit/seasonal:
+    get: { tags: [Fruit], summary: 应季水果 (季节价格) }
+  /api/search:
+    get:
+      tags: [Search]
+      summary: ES IK 双分词搜索 + completion suggest + 聚合
+      parameters:
+        - { name: keyword, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, schema: { type: integer, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+  /api/order/create:
+    post:
+      tags: [Order]
+      summary: 创建订单 (Seata AT: Order → Inventory → Payment → Fruit Snapshot)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [fruitId,quantity,shippingAddr,receiver,receiverTel], properties: { fruitId: { type: integer }, quantity: { type: integer, minimum: 1 }, couponId: { type: integer }, pointsUsed: { type: integer }, shippingAddr: { type: string }, receiver: { type: string }, receiverTel: { type: string } } } } } }
+  /api/order/list:
+    get: { tags: [Order], summary: 当前用户订单列表 }
+  /api/order/{orderNo}:
+    get: { tags: [Order], summary: 订单详情 }
+  /api/order/{orderNo}/cancel:
+    post: { tags: [Order], summary: 取消订单 (释放库存) }
+  /api/payment/create:
+    post: { tags: [Payment], summary: 创建支付单 (RSA2 验签 Alipay/Wechat), requestBody: { required: true, content: { application/json: { schema: { type: object, required: [orderNo,channel], properties: { orderNo: { type: string }, channel: { type: string, enum: [ALIPAY, WECHAT] } } } } } }
+  /api/payment/notify:
+    post: { tags: [Payment], summary: 支付回调 (RSA2 验签) }
+  /api/user/me:
+    get: { tags: [User], summary: 当前用户信息 }
+  /api/user/points/convert:
+    post: { tags: [User], summary: 积分兑换水果 }
+  /api/promotion/coupons:
+    get: { tags: [Promotion], summary: 当前用户可用优惠券 }
+  /api/promotion/coupons/{id}/claim:
+    post: { tags: [Promotion], summary: 领取优惠券 }
+  /api/promotion/seckill/{saleId}/stock:
+    get: { tags: [Promotion], summary: 秒杀剩余库存 (Redis) }
+  /admin/fruit/list:
+    get: { tags: [Admin], summary: 管理端水果列表 }
+  /admin/fruit/create:
+    post: { tags: [Admin], summary: 新增水果 }
+  /admin/fruit/{id}/update:
+    put:  { tags: [Admin], summary: 更新水果 }
+  /admin/fruit/{id}/off-shelf:
+    post: { tags: [Admin], summary: 水果下架 (发 FRUIT_OFF_SHELF MQ) }
+  /admin/order/list:
+    get:  { tags: [Admin], summary: 全量订单列表 }
+  /admin/user/list:
+    get:  { tags: [Admin], summary: 用户列表 }
+  /admin/member/list:
+    get:  { tags: [Admin], summary: 会员列表 }
+  /admin/merchant/list:
+    get:  { tags: [Admin], summary: 商家列表 }
+  /admin/merchant/{id}/approve:
+    post: { tags: [Admin], summary: 审核通过商家 }
+  /admin/report/daily:
+    get:  { tags: [Admin], summary: 日报 (ClickHouse MergeTree) }
+  /admin/report/export:
+    get:  { tags: [Admin], summary: 导出 Excel (MinIO) }
+  /admin/audit/list:
+    get:  { tags: [Admin], summary: 风控审计列表 }
+  /internal/fruit/{id}/snapshot:
+    get:  { tags: [Internal], summary: Seata 获取水果快照 }
+  /internal/inventory/reserve:
+    post: { tags: [Internal], summary: Seata 锁定库存 }
+  /internal/inventory/release:
+    post: { tags: [Internal], summary: Seata 释放库存 }
+  /internal/inventory/decrease:
+    post: { tags: [Internal], summary: Seata 扣减已锁定库存 }
+  /internal/payment/confirm:
+    post: { tags: [Internal], summary: Seata 确认支付 }
+  /internal/payment/cancel:
+    post: { tags: [Internal], summary: Seata 取消支付 (退款) }

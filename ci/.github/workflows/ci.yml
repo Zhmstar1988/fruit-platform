@@ -1,0 +1,25 @@
+﻿name: CI - Build & Test
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+      - run: mvn -B clean test package -T 1C
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maven-packages
+          path: "apps/*/target/*.jar"
+          retention-days: 7

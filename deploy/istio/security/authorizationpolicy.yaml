@@ -1,0 +1,18 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: fruit-azp
+  namespace: fruit-platform
+spec:
+  selector: { matchLabels: { app.kubernetes.io/name: fruit-gateway } }
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/fruit-platform/sa/fruit-platform"]
+    - from:
+        - source:
+            requestPrincipals: ["*"]
+      when:
+        - key: request.auth.claims[role]
+          notValues: ["blocked"]

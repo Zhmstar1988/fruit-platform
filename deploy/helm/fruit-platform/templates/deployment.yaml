@@ -1,0 +1,76 @@
+{{- $root := . -}}
+{{- range $name, $cfg := .Values.services -}}
+{{- $svcCfg := default dict $cfg }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fruit-{{ $name }}
+  namespace: {{ $root.Values.global.namespace }}
+  labels:
+    app.kubernetes.io/name: fruit-{{ $name }}
+    app.kubernetes.io/part-of: fruit-platform
+    helm.sh/release: {{ $root.Release.Name }}
+    {{- range $k, $v := default dict ($svcCfg.labels | default dict) }}
+    {{ $k }}: {{ $v }}
+    {{- end }}
+spec:
+  replicas: {{ $svcCfg.replicaCount | default $root.Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fruit-{{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fruit-{{ $name }}
+        app.kubernetes.io/part-of: fruit-platform
+        sidecar.istio.io/inject: "{{ ternary "true" "false" (dig "global" "istio" "enabled" false $root.Values) }}"
+    spec:
+      serviceAccountName: fruit-platform
+      {{- if $root.Values.global.imagePullSecrets }}
+      imagePullSecrets: {{ $root.Values.global.imagePullSecrets | toYaml | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: fruit-{{ $name }}
+          image: {{ printf "%s/%s/fruit-%s:%s" $root.Values.global.imageRegistry $root.Release.Name $name $root.Values.global.imageTag }}
+          imagePullPolicy: {{ $root.Values.global.imagePullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $svcCfg.port | default $root.Values.port | default 8080 }}
+              protocol: TCP
+            - name: actuator
+              containerPort: {{ ($svcCfg.port | default 8080) | int | add 1000 }}
+              protocol: TCP
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: {{ $root.Release.Name }}
+            - name: NACOS_ADDR
+              value: "fruit-nacos:8848"
+            - name: MYSQL_HOST
+              value: "fruit-mysql"
+            - name: MYSQL_PORT
+              value: "3306"
+            - name: REDIS_HOST
+              value: "fruit-redis"
+          resources:
+            {{- toYaml ($svcCfg.resources | default $root.Values.resources) | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: actuator
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: actuator
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh","-c","sleep 15"]
+      terminationGracePeriodSeconds: 30
+---
+{{- end -}}

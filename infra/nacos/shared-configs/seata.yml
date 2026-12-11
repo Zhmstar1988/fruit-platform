@@ -1,0 +1,38 @@
+# Seata 全局配置
+seata:
+  enabled: true
+  application-id: ${spring.application.name}
+  tx-service-group: ${spring.application.name}-group
+  enable-auto-data-source-proxy: true
+  global-transaction-timeout: 600000
+  max-commit-retry-timeout: -1
+  max-rollback-retry-timeout: -1
+
+  service:
+    vgroup-mapping:
+      default: default
+    grouplist:
+      default: ${SEATA_ADDR:-127.0.0.1:8091}
+
+  config:
+    type: nacos
+    nacos:
+      server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+      group: SEATA_GROUP
+
+  registry:
+    type: nacos
+    nacos:
+      server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+      group: SEATA_GROUP
+
+  store:
+    mode: db
+    db:
+      datasource-mode: druid
+      db-type: mysql
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/lease_seata?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      user: ${MYSQL_USER:-root}
+      password: ${MYSQL_PASS:-root}
+      table-prefix: seata_

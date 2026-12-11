@@ -1,0 +1,17 @@
+# JWT 双 Token 配置 (RS256)
+jwt:
+  issuer: fruit-platform
+  access-token:
+    private-key: ${JWT_ACCESS_PRIVATE_KEY:-classpath:jwt/access-private.key}
+    public-key: ${JWT_ACCESS_PUBLIC_KEY:-classpath:jwt/access-public.key}
+    expire-seconds: 1800          # 30 分钟
+  refresh-token:
+    private-key: ${JWT_REFRESH_PRIVATE_KEY:-classpath:jwt/refresh-private.key}
+    public-key: ${JWT_REFRESH_PUBLIC_KEY:-classpath:jwt/refresh-public.key}
+    expire-seconds: 604800         # 7 天
+  header:
+    name: Authorization
+    prefix: "Bearer "
+  blacklist:
+    enabled: true
+    redis-key-prefix: JWT_BLACKLIST:

@@ -1,0 +1,62 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fruit-user
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:-dev}
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+        namespace: ${NACOS_NS:-public}
+      config:
+        server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+        namespace: ${NACOS_NS:-public}
+        file-extension: yml
+        shared-configs:
+          - data-id: common.yml
+            refresh: true
+          - data-id: sentinel.yml
+            refresh: true
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/fruit_user?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: ${MYSQL_USER:-root}
+    password: ${MYSQL_PASS:-root}
+  data:
+    redis:
+      host: ${REDIS_HOST:-127.0.0.1}
+      port: ${REDIS_PORT:-6379}
+      password: ${REDIS_PASS:-}
+      database: ${REDIS_DB:-0}
+
+seata:
+  enabled: true
+  application-id: fruit-user
+  tx-service-group: fruit-user-group
+  service:
+    vgroup-mapping:
+      fruit-user-group: default
+  config:
+    type: nacos
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.fruit: ${LOG_LEVEL:-INFO}

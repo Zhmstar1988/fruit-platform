@@ -1,0 +1,40 @@
+# Spring Cloud Gateway 配置
+spring.cloud.gateway:
+  globalcors:
+    cors-configurations:
+      "[/**]":
+        allowed-origins: "*"
+        allowed-methods: "*"
+        allowed-headers: "*"
+        allow-credentials: true
+  discovery:
+    locator:
+      enabled: true
+      lower-case-service-id: true
+  routes:
+    - id: fruit-auth
+      uri: lb://fruit-auth
+      predicates: [Path=/api/auth/**, /internal/auth/**]
+      filters: [JwtAuth=auth]
+    - id: fruit-user
+      uri: lb://fruit-user
+      predicates: [Path=/api/user/**, /internal/user/**]
+      filters: [JwtAuth=user]
+    - id: fruit-fruit
+      uri: lb://fruit-fruit
+      predicates: [Path=/api/fruit/**, /internal/fruit/**]
+    - id: fruit-order
+      uri: lb://fruit-order
+      predicates: [Path=/api/order/**, /internal/order/**]
+      filters: [JwtAuth=user]
+    - id: fruit-payment
+      uri: lb://fruit-payment
+      predicates: [Path=/api/payment/**, /internal/payment/**]
+      filters: [JwtAuth=user]
+    - id: fruit-search
+      uri: lb://fruit-search
+      predicates: [Path=/api/search/**]
+    - id: fruit-admin
+      uri: lb://fruit-admin
+      predicates: [Path=/admin/**]
+      filters: [JwtAuth=admin]

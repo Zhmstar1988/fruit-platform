@@ -1,0 +1,30 @@
+﻿// Jenkinsfile - 飘香水果分布式平台
+pipeline {
+    agent any
+    environment {
+        REGISTRY  = "${REGISTRY:-ghcr.io/zhmstar1988}"
+        NAMESPACE = "${NAMESPACE:-fruit-platform}"
+        SERVICES  = ['gateway','auth','user','merchant','fruit','inventory','order','payment','search','promotion','reporting','ops']
+    }
+    stages {
+        stage('Checkout')  { steps { checkout scm } }
+        stage('SonarQube') { steps { withSonarQubeEnv('sonar') { sh 'mvn sonar:sonar -Dsonar.qualitygate.wait=true -DskipTests' } } }
+        stage('Test')      { steps { sh 'mvn test -B' } }
+        stage('Build')     { steps { sh 'mvn clean package -DskipTests -B -T 1C' } }
+        stage('Push Images') {
+            steps { script {
+                for (svc in SERVICES) {
+                    sh """docker build -t ${REGISTRY}/fruit-${svc}:${BUILD_NUMBER}-${GIT_COMMIT.substring(0,7)} apps/${svc}/ && docker push ${REGISTRY}/fruit-${svc}:${BUILD_NUMBER}-${GIT_COMMIT.substring(0,7)}"""
+                }
+            } }
+        }
+        stage('Deploy Dev')  { steps { sh """helm upgrade --install fruit-platform deploy/helm/fruit-platform -f deploy/helm/fruit-platform/values/dev.yaml  --namespace fruit-platform-dev --create-namespace --wait""" } }
+        stage('Approve Staging') { steps { input 'Approve Staging?' } }
+        stage('Deploy Staging') { steps { sh """helm upgrade --install fruit-platform deploy/helm/fruit-platform -f deploy/helm/fruit-platform/values/staging.yaml --namespace fruit-platform-staging --create-namespace --wait""" } }
+        stage('E2E')          { steps { sh "curl -fsS http://staging.fruit-platform.example.com/api/gateway/ping" } }
+        stage('Approve Prod') { steps { input 'FINAL Approve Prod?' } }
+        stage('Deploy Prod')  { steps { sh """helm upgrade --install fruit-platform deploy/helm/fruit-platform -f deploy/helm/fruit-platform/values/prod.yaml --namespace fruit-platform-prod --create-namespace --wait""" } }
+        stage('ArgoCD Sync')  { steps { sh """argocd app sync fruit-platform --wait --timeout=300""" } }
+    }
+    post { failure { dingtalk(robot: ['jenkins'], type: 'TEXT', text: [content: "BUILD FAIL ${BUILD_NUMBER}"]) } }
+}

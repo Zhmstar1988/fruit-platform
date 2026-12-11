@@ -1,0 +1,24 @@
+﻿name: CD - Deploy to K8s
+on:
+  push:
+    branches: [main]
+    paths: ['apps/**', 'infra/**', 'deploy/**']
+  workflow_dispatch:
+jobs:
+  build-push-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & Push images
+        run: |
+          for svc in gateway auth user merchant fruit inventory order payment search promotion reporting ops; do
+            tag="ghcr.io/${{ github.repository_owner }}/fruit-$svc:${{ github.sha:0:7}}"
+            docker build -t $tag apps/$svc/
+            docker push $tag
+          done
+      - name: Helm Deploy
+        run: |
+          helm upgrade --install fruit-platform ./deploy/helm/fruit-platform \
+            -f ./deploy/helm/fruit-platform/values/staging.yaml \
+            --set global.imageTag=${{ github.sha:0:7}} \
+            --namespace fruit-platform-staging --create-namespace --wait

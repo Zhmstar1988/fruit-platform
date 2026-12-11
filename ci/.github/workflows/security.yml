@@ -1,0 +1,21 @@
+﻿name: Security Scan
+on:
+  push: { branches: [main] }
+  schedule: { cron: '0 2 * * 1' }
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          severity: 'CRITICAL,HIGH'
+          output: trivy.sarif
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: returntocorp/semgrep-action@v3
+        with:
+          config: 'auto p/java p/owasp-top-ten'

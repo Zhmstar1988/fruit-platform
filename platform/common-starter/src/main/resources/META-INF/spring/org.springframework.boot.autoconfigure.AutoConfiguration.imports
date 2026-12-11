@@ -1,0 +1,4 @@
+﻿com.fruit.starter.FruitAutoConfiguration
+com.fruit.starter.web.TraceFilter
+com.fruit.starter.feign.FeignRequestInterceptor
+com.fruit.starter.config.MybatisPlusConfig

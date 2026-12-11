@@ -1,0 +1,50 @@
+# 全局默认值 (dev)
+global:
+  imagePullPolicy: IfNotPresent
+  imageRegistry: ${IMAGE_REGISTRY:-docker.io}
+  imageTag: ${IMAGE_TAG:-latest}
+  namespace: fruit-platform
+  istio:
+    enabled: false
+    mode: PERMISSIVE
+
+# 默认副本数 + 资源
+replicaCount: 1
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits:   { cpu: 500m, memory: 1Gi }
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPU: 70
+  targetMemory: 80
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+ingress:
+  enabled: false
+  host: fruit-platform.example.com
+  tls: false
+  annotations: {}
+
+networkPolicy:
+  enabled: false
+
+# 12 服务覆写
+services:
+  gateway:   { port: 8080 }
+  auth:      { port: 8081 }
+  user:      { port: 8082 }
+  merchant:  { port: 8083 }
+  fruit:     { port: 8084 }
+  inventory: { port: 8085 }
+  order:     { port: 8086 }
+  payment:   { port: 8087 }
+  search:    { port: 8088 }
+  promotion: { port: 8089 }
+  reporting: { port: 8090 }
+  ops:       { port: 8091 }

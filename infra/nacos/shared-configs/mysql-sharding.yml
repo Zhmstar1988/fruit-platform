@@ -1,0 +1,54 @@
+# ShardingSphere 4库4表 (fruit 商品服务)
+spring:
+  shardingsphere:
+    datasource:
+      names: ds0,ds1,ds2,ds3
+      ds0:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/fruit_product_0?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+        username: ${MYSQL_USER:-root}
+        password: ${MYSQL_PASS:-root}
+      ds1:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/fruit_product_1?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+        username: ${MYSQL_USER:-root}
+        password: ${MYSQL_PASS:-root}
+      ds2:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/fruit_product_2?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+        username: ${MYSQL_USER:-root}
+        password: ${MYSQL_PASS:-root}
+      ds3:
+        type: com.zaxxer.hikari.HikariDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        jdbc-url: jdbc:mysql://${MYSQL_HOST:-127.0.0.1}:${MYSQL_PORT:-3306}/fruit_product_3?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+        username: ${MYSQL_USER:-root}
+        password: ${MYSQL_PASS:-root}
+    rules:
+      sharding:
+        tables:
+          fruit:
+            actual-data-nodes: ds$->{0..3}.fruit$->{0..3}
+            database-strategy:
+              standard:
+                sharding-column: id
+                sharding-algorithm-name: fruit-db
+            table-strategy:
+              standard:
+                sharding-column: id
+                sharding-algorithm-name: fruit-table
+        sharding-algorithms:
+          fruit-db:
+            type: INLINE
+            props:
+              algorithm-expression: ds$->{id % 4}
+          fruit-table:
+            type: INLINE
+            props:
+              algorithm-expression: fruit$->{id % 4}
+    props:
+      sql-show: true
+      executor.size: 8

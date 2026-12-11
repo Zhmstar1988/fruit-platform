@@ -1,0 +1,12 @@
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: fruit-pa
+  namespace: fruit-platform
+spec:
+  mtls:
+    mode: PERMISSIVE
+  portLevelMtls:
+    8080: { mode: STRICT }
+    8084: { mode: STRICT }
+    8086: { mode: STRICT }

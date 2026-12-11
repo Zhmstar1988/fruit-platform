@@ -1,0 +1,23 @@
+# Redis 配置 (单节点 / 集群切换)
+redis:
+  single:
+    host: ${REDIS_HOST:-127.0.0.1}
+    port: ${REDIS_PORT:-6379}
+    password: ${REDIS_PASS:-}
+    database: ${REDIS_DB:-0}
+  cluster:
+    enabled: ${REDIS_CLUSTER_ENABLED:-false}
+    nodes:
+      - ${REDIS_HOST:-127.0.0.1}:6371
+      - ${REDIS_HOST:-127.0.0.1}:6372
+      - ${REDIS_HOST:-127.0.0.1}:6373
+      - ${REDIS_HOST:-127.0.0.1}:6374
+      - ${REDIS_HOST:-127.0.0.1}:6375
+      - ${REDIS_HOST:-127.0.0.1}:6376
+    password: ${REDIS_PASS:-}
+  timeout: 3000ms
+  lettuce:
+    pool:
+      max-active: 16
+      max-idle: 8
+      min-idle: 4
